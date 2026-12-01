@@ -1,5 +1,6 @@
-export const characterName = 'Рая';
+export const characterName = "Десислава";
 export const apartment = 7;
+export const characterTrait = "Няма връзка с часовете.";
 export const author = `${characterName} (ап. ${apartment})`;
 
 export function isCharacter(name) {
