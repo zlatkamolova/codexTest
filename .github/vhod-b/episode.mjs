@@ -54,7 +54,8 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
 
   const nextNumber = episodes.reduce((max, entry) => Math.max(max, episodeNumber(entry.message)), 0) + 1;
   const firstAppearance = !episodes.some((episode) => isCharacter(episode.name));
-  const message = normalize(await generate({ nextNumber, previousEpisodeId: latest.id, firstAppearance, comments }));
+  const message = normalize(await generate({ nextNumber, previousEpisodeId: latest.id, firstAppearance, comments }))
+    .replace(/(?<=\S)[^\S\n]+(?=Дотук:[^\n]+$)/u, '\n');
   if (!message.startsWith(`Епизод ${nextNumber}.`) || message.split(/\s+/u).length > 120
     || !/^Дотук:\s+\S/u.test(message.split('\n').at(-1))) {
     return { status: 'Черновата не премина проверката.', message };
