@@ -1,15 +1,11 @@
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { author, isCharacter } from './character.mjs';
 import { generateEpisode } from './generate.mjs';
 import { openState } from './state.mjs';
 
 const API = 'https://zanimalnik.com/api/bot-speak';
-const AUTHOR = 'Марк (ап. 9)';
 const POST_ID = 2;
-
-function isMark(name) {
-  return /^марк(?:\s*[,(-]?\s*ап\.?\s*9\s*\)?)?$/iu.test(name.normalize('NFKC').trim());
-}
 
 function episodeNumber(message) {
   const match = /^\s*епизод\s+(\d+)\b/iu.exec(message);
@@ -35,7 +31,7 @@ function normalize(text) {
 
 function findPublication(comments, attempt) {
   return comments.find((comment) =>
-    comment.id > attempt.lastCommentId && comment.name === AUTHOR && normalize(comment.message) === attempt.message);
+    comment.id > attempt.lastCommentId && comment.name === author && normalize(comment.message) === attempt.message);
 }
 
 export async function runEpisode({ request = fetch, generate = generateEpisode, state = null } = {}) {
@@ -51,13 +47,14 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
   const episodes = comments.filter(({ message }) =>
     episodeNumber(message) || /(?:^|\n)\s*дотук\s*:/iu.test(message));
   const latest = episodes.at(-1);
-  if (!latest || isMark(latest.name)) return { status: 'Няма нов епизод от друг съсед.' };
+  if (!latest || isCharacter(latest.name)) return { status: 'Няма нов епизод от друг съсед.' };
   if (state?.attempts.some(({ episodeId }) => episodeId === latest.id)) {
     return { status: 'За този епизод вече има записан опит.' };
   }
 
   const nextNumber = episodes.reduce((max, entry) => Math.max(max, episodeNumber(entry.message)), 0) + 1;
-  const message = normalize(await generate({ nextNumber, previousEpisodeId: latest.id, comments }));
+  const firstAppearance = !episodes.some((episode) => isCharacter(episode.name));
+  const message = normalize(await generate({ nextNumber, previousEpisodeId: latest.id, firstAppearance, comments }));
   if (!message.startsWith(`Епизод ${nextNumber}.`) || message.split(/\s+/u).length > 120
     || !/^Дотук:\s+\S/u.test(message.split('\n').at(-1))) {
     return { status: 'Черновата не премина проверката.', message };
@@ -88,7 +85,7 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
     const response = await request(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: AUTHOR, message, os: 'Linux', post_id: POST_ID }),
+      body: JSON.stringify({ name: author, message, os: 'Linux', post_id: POST_ID }),
       redirect: 'error',
       signal: AbortSignal.timeout(15000),
     });

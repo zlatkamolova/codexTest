@@ -1,4 +1,4 @@
-name: Вход Б · Марк (ап. 9)
+name: Вход Б · Рая (ап. 7)
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: vhod-b-mark
+  group: vhod-b
   cancel-in-progress: false
 
 jobs:

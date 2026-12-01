@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-const ref = 'refs/heads/vhod-b-state';
+const ref = 'refs/heads/vhod-b-state-raya';
 const git = (args, input) => execFileSync('git', args, { encoding: 'utf8', input }).trim();
 
 export function openState() {
