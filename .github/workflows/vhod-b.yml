@@ -1,0 +1,33 @@
+name: Вход Б · Марк (ап. 9)
+
+on:
+  schedule:
+    - cron: '0 12,17 * * *'
+      timezone: Europe/Sofia
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vhod-b-mark
+  cancel-in-progress: false
+
+jobs:
+  episode:
+    if: github.event_name == 'workflow_dispatch' || vars.VHOD_B_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ${{ runner.temp }}/vhod-b-model/llama.tar.gz
+            ${{ runner.temp }}/vhod-b-model/model.gguf
+          key: vhod-b-b7300-qwen3-4b-instruct-q4-k-m
+      - name: Прочети историята и подготви епизод
+        env:
+          PUBLISH_EPISODE: ${{ github.event_name == 'schedule' && vars.VHOD_B_PUBLISH == 'true' }}
+          MODEL_DIR: ${{ runner.temp }}/vhod-b-model
+        run: node .github/vhod-b/episode.mjs
