@@ -115,8 +115,11 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const state = process.env.PUBLISH_EPISODE === 'true' ? openState() : null;
-  const result = await runEpisode({ state });
+  const hasOpenAIKey = Boolean(process.env.OPENAI_API_KEY?.trim());
+  const state = hasOpenAIKey && process.env.PUBLISH_EPISODE === 'true' ? openState() : null;
+  const result = hasOpenAIKey
+    ? await runEpisode({ state })
+    : { status: 'Пропуснато. Добави OPENAI_API_KEY в GitHub Actions Secrets.' };
   console.log(JSON.stringify(result, null, 2));
   if (process.env.GITHUB_STEP_SUMMARY) {
     const safeText = (result.message ?? '').replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;');
