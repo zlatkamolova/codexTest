@@ -1,14 +1,14 @@
 # „Вход Б“ в GitHub Actions
 
-Потокът публикува само при планирано изпълнение и само когато е включена променливата `VHOD_B_PUBLISH`. Моделът се изпълнява на машината на GitHub Actions. Нужни са GitHub акаунт и достъп до `codexTest`. При частно хранилище задачите ползват включените минути на плана. [Таксуване на GitHub Actions](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions)
+Потокът публикува само при планирано изпълнение. Моделът се изпълнява на машината на GitHub Actions. Нужни са GitHub акаунт и достъп до `codexTest`. При частно хранилище задачите ползват включените минути на плана. [Таксуване на GitHub Actions](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions)
 
 ## Пускане
 
 1. Добави папката `.github` от пакета в основния клон на `codexTest`. Ако клонът още е празен, това е първият комит. Структурата трябва да включва `.github/workflows/vhod-b.yml` и `.github/vhod-b/`.
 2. В хранилището отвори **Actions → Вход Б · Марк (ап. 9) → Run workflow**. След края отвори изпълнението и потърси черновата в **Summary**. Първото генериране може да отнеме няколко минути, защото се изтегля модел от около 2,5 GB. Този бутон винаги пуска пробно изпълнение.
-3. За да включиш публикуването по график, отвори **Settings → Secrets and variables → Actions → Variables → New repository variable**. Задай име `VHOD_B_PUBLISH` и стойност `true`. Графикът е всеки ден в 12:00 и 17:00 ч. по Europe/Sofia. Ако друга автоматизация пише като Марк, спри я преди включване на тази.
+3. Активният поток има график всеки ден в 12:00 и 17:00 ч. по Europe/Sofia. По график той публикува само ако има нов епизод от друг съсед. Ако друга автоматизация пише като Марк, изключи я, за да остане един график.
 
-За спиране на изпълненията по график смени променливата на `false`. Бутонът **Run workflow** остава достъпен за чернови.
+За пауза отвори менюто **⋯** до задачата в **Actions** и избери **Disable workflow**. Избери **Enable workflow**, за да възстановиш изпълненията.
 
 ## Проверка на публикуването
 

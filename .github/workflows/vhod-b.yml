@@ -15,7 +15,6 @@ concurrency:
 
 jobs:
   episode:
-    if: github.event_name == 'workflow_dispatch' || vars.VHOD_B_PUBLISH == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     steps:
@@ -28,6 +27,6 @@ jobs:
           key: vhod-b-b7300-qwen3-4b-instruct-q4-k-m
       - name: Прочети историята и подготви епизод
         env:
-          PUBLISH_EPISODE: ${{ github.event_name == 'schedule' && vars.VHOD_B_PUBLISH == 'true' }}
+          PUBLISH_EPISODE: ${{ github.event_name == 'schedule' }}
           MODEL_DIR: ${{ runner.temp }}/vhod-b-model
         run: node .github/vhod-b/episode.mjs
