@@ -1,0 +1,14 @@
+{
+  "attempts": [
+    {
+      "storySnapshot": "6d93ebf3f94ff3bcfae3f9ecbc8a247039fcf576700495e18f3f524ca170c1a0",
+      "identity": {
+        "name": "БегГет",
+        "apartment": 3,
+        "role": "съсед",
+        "displayName": "БегГет (ап. 3)"
+      },
+      "status": "pending"
+    }
+  ]
+}
