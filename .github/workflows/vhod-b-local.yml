@@ -1,4 +1,4 @@
-name: Вход Б · Gemma 4
+name: Вход Б · Qwen3.5
 
 on:
   workflow_dispatch:
@@ -25,17 +25,17 @@ jobs:
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            ${{ runner.temp }}/vhod-b-gemma/llama.tar.gz
-            ${{ runner.temp }}/vhod-b-gemma/model.gguf
-          key: vhod-b-gemma-4-12b-q4km-b12774
+            ${{ runner.temp }}/vhod-b-local/llama.tar.gz
+            ${{ runner.temp }}/vhod-b-local/model.gguf
+          key: vhod-b-qwen-3.5-9b-q4km-b12774
       - name: Изтегли и провери модела
-        run: bash .github/vhod-b/download-gemma.sh "$RUNNER_TEMP/vhod-b-gemma"
+        run: bash .github/vhod-b/download-local-model.sh "$RUNNER_TEMP/vhod-b-local"
       - name: Напиши чернова на български
-        run: node .github/vhod-b/gemma.mjs draft "$RUNNER_TEMP"
+        run: node .github/vhod-b/local-model.mjs draft "$RUNNER_TEMP"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: vhod-b-gemma-draft
-          path: ${{ runner.temp }}/gemma-draft.json
+          name: vhod-b-local-draft
+          path: ${{ runner.temp }}/local-draft.json
           if-no-files-found: error
           retention-days: 7
 
@@ -57,12 +57,12 @@ jobs:
           [[ "$DRAFT_RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DRAFT_RUN" \
             --jq '[.path, .head_branch, .event, .conclusion] | @tsv' \
-            | diff - <(printf '.github/workflows/vhod-b-gemma.yml\tmain\tworkflow_dispatch\tsuccess\n')
+            | diff - <(printf '.github/workflows/vhod-b-local.yml\tmain\tworkflow_dispatch\tsuccess\n')
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.draft_run }}
-          name: vhod-b-gemma-draft
+          name: vhod-b-local-draft
           path: ${{ runner.temp }}
       - name: Публикувай епизода и потвърди коментара
-        run: node .github/vhod-b/gemma.mjs publish "$RUNNER_TEMP"
+        run: node .github/vhod-b/local-model.mjs publish "$RUNNER_TEMP"
