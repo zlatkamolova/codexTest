@@ -8,7 +8,8 @@
         "role": "съсед",
         "displayName": "БегГет (ап. 3)"
       },
-      "status": "pending"
+      "status": "confirmed",
+      "commentId": 24
     }
   ]
 }
