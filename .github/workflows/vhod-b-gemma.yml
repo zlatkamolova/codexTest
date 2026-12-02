@@ -27,7 +27,7 @@ jobs:
           path: |
             ${{ runner.temp }}/vhod-b-gemma/llama.tar.gz
             ${{ runner.temp }}/vhod-b-gemma/model.gguf
-          key: vhod-b-gemma-4-e4b-q4km-b12774
+          key: vhod-b-gemma-4-12b-q4km-b12774
       - name: Изтегли и провери модела
         run: bash .github/vhod-b/download-gemma.sh "$RUNNER_TEMP/vhod-b-gemma"
       - name: Напиши чернова на български
