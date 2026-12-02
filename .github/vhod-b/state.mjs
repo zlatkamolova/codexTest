@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 
-const ref = 'refs/heads/vhod-b-state-character';
 const git = (args, input) => execFileSync('git', args, { encoding: 'utf8', input }).trim();
 
-export function openState() {
+export function openState(branch = 'vhod-b-state-character') {
+  const ref = `refs/heads/${branch}`;
   const remoteRef = git(['ls-remote', 'origin', ref]);
   let commit = null;
   let data = { attempts: [] };

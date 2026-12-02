@@ -1,0 +1,68 @@
+name: Вход Б · Gemma 4
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_run:
+        description: ID на проверената чернова. Празно поле създава нова чернова.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vhod-b
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: inputs.draft_run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ${{ runner.temp }}/vhod-b-gemma/llama.tar.gz
+            ${{ runner.temp }}/vhod-b-gemma/model.gguf
+          key: vhod-b-gemma-4-e4b-q4km-b12774
+      - name: Изтегли и провери модела
+        run: bash .github/vhod-b/download-gemma.sh "$RUNNER_TEMP/vhod-b-gemma"
+      - name: Напиши чернова на български
+        run: node .github/vhod-b/gemma.mjs draft "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: vhod-b-gemma-draft
+          path: ${{ runner.temp }}/gemma-draft.json
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: inputs.draft_run != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Провери произхода на черновата
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_RUN: ${{ inputs.draft_run }}
+        run: |
+          [[ "$DRAFT_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DRAFT_RUN" \
+            --jq '[.path, .head_branch, .event, .conclusion] | @tsv' \
+            | diff - <(printf '.github/workflows/vhod-b-gemma.yml\tmain\tworkflow_dispatch\tsuccess\n')
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.draft_run }}
+          name: vhod-b-gemma-draft
+          path: ${{ runner.temp }}
+      - name: Публикувай епизода и потвърди коментара
+        run: node .github/vhod-b/gemma.mjs publish "$RUNNER_TEMP"
