@@ -1,4 +1,4 @@
-name: Вход Б · Qwen3.5
+name: Вход Б · BgGPT
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
           path: |
             ${{ runner.temp }}/vhod-b-local/llama.tar.gz
             ${{ runner.temp }}/vhod-b-local/model.gguf
-          key: vhod-b-qwen-3.5-9b-q4km-b12774
+          key: vhod-b-bggpt-12b-q4km-b12774
       - name: Изтегли и провери модела
         run: bash .github/vhod-b/download-local-model.sh "$RUNNER_TEMP/vhod-b-local"
       - name: Напиши чернова на български

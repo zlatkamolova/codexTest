@@ -18,12 +18,12 @@ if ! verify "$binary_hash" llama.tar.gz 2>/dev/null; then
   mv llama.tar.gz.part llama.tar.gz
 fi
 
-model_hash='03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8'
+model_hash='5a6b5bdd9276aa59b583886100bdfe753a112f7ed865df1edad759b30ab71ee1'
 if ! verify "$model_hash" model.gguf 2>/dev/null; then
-  export VHOD_MODEL_URL='https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf?download=true'
-  truncate -s 5680522464 model.gguf.part
-  seq 0 10 | xargs -P 6 -I '{}' bash -ec '
-    size=5680522464
+  export VHOD_MODEL_URL='https://huggingface.co/INSAIT-Institute/BgGPT-Gemma-3-12B-IT-GGUF/resolve/16b305fa95ce23dcbdc561873c6bb75921e86475/BgGPT-Gemma-3-12B-IT-Q4_K_M.gguf?download=true'
+  truncate -s 7300778080 model.gguf.part
+  seq 0 13 | xargs -P 6 -I '{}' bash -ec '
+    size=7300778080
     i=$1
     start=$(( i * 536870912 ))
     end=$(( start + 536870911 ))
