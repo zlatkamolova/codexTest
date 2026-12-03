@@ -1,6 +1,9 @@
 name: Вход Б · Десислава (ап. 7) · GPT-6.1 Terra
 
 on:
+  schedule:
+    - cron: '30 14 * * *'
+      timezone: Europe/Sofia
   workflow_dispatch:
     inputs:
       publish:
@@ -23,6 +26,6 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Подготви епизод с GPT-6.1 Terra
         env:
-          PUBLISH_EPISODE: ${{ inputs.publish }}
+          PUBLISH_EPISODE: ${{ github.event_name == 'schedule' || inputs.publish }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: node .github/vhod-b/episode.mjs
