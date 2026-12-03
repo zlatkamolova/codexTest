@@ -2,7 +2,7 @@ name: Вход Б · BgGPT
 
 on:
   schedule:
-    - cron: '0 12,17 * * *'
+    - cron: '0 17 * * *'
       timezone: Europe/Sofia
   workflow_dispatch:
     inputs:
