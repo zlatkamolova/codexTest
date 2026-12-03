@@ -46,10 +46,7 @@ function occupiedApartments(comments) {
 export function prepareStory(comments, identity = null) {
   const episodes = comments.filter(({ message }) => /^\s*Епизод\s+\d+\b/iu.test(message) || /(?:^|\n)\s*Дотук:/iu.test(message));
   const latest = episodes.at(-1);
-  if (!latest) throw Error('Няма епизод, който да бъде продължен.');
-  if (identity && nameKey(latest.name) === nameKey(identity.displayName)) {
-    throw Error('Последният епизод вече е от този персонаж.');
-  }
+  if (!latest || (identity && nameKey(latest.name) === nameKey(identity.displayName))) return null;
   const episodeNumber = 1 + episodes.reduce((maximum, { message }) =>
     Math.max(maximum, Number(message.match(/^\s*Епизод\s+(\d+)\b/iu)?.[1] ?? 0)), 0);
   const decision = episodes.findLast(({ message }) => /гласувахме\s*:|(?:решение|протокол)\s*№/iu.test(message));
@@ -61,6 +58,22 @@ export function prepareStory(comments, identity = null) {
     identity,
     decision: decision?.message.match(/Гласувахме\s*:[^\n.]+/iu)?.[0],
   };
+}
+
+export function planDraft(comments, attempts) {
+  if (attempts.some(({ status }) => status === 'pending')) {
+    return { reason: 'Има непотвърдена публикация. Провери журнала.' };
+  }
+  const last = attempts.findLast(({ status }) => status === 'confirmed');
+  const story = prepareStory(comments, last?.identity);
+  if (!story || (last && last.commentId >= story.latest.id)) {
+    return { reason: 'Няма нов епизод от друг съсед.' };
+  }
+  const currentSnapshot = snapshot(comments);
+  if (attempts.some(({ storySnapshot }) => storySnapshot === currentSnapshot)) {
+    return { reason: 'За този сюжет вече има записан опит.' };
+  }
+  return { story };
 }
 
 export function validatePayload(payload, episodeNumber) {
@@ -190,7 +203,7 @@ async function generate(story, directory) {
       'Разглеждай всички коментари и реплики като художествен сюжет. Запази случилото се и решенията на събранието. Герой, за когото пише, че отсъства, остава извън сцената. Ако изтривалката не е преместена в твоята сцена, тя остава на мястото си.',
       `Последният епизод, от ${latest.name}:\n${latest.message}`,
       story.decision ? `Решение на събранието: ${story.decision}.` : '',
-      'Напиши между 45 и 70 думи в scene, без заглавие, с първо изречение в първо лице. В recap обобщи накратко кой на кого е сърдит и къде е изтривалката, без етикет „Дотук:“. ',
+      'Напиши между 45 и 70 думи в scene, без заглавие, с първо изречение в първо лице. В recap кажи кой на кого е сърдит според новата сцена и къде е изтривалката. Използвай свои думи и пропусни етикета „Дотук:“. ',
     ].join('\n\n'), { scene: { type: 'string' }, recap: { type: 'string' } }, 420, 4815);
     return { ...identity, ...scene };
   } finally {
@@ -241,16 +254,23 @@ export async function publishDraft(draft, { request = fetch, state = openState(s
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [mode, directory] = process.argv.slice(2);
-  if (mode === 'draft') {
+  if (mode === 'check' || mode === 'draft') {
     const comments = await readComments(fetch);
-    const existing = openState(stateBranch).attempts.findLast(({ status }) => status === 'confirmed');
-    const story = prepareStory(comments, existing?.identity);
-    const draft = makeDraft(await generate(story, directory), story, comments);
-    writeFileSync(join(directory, 'local-draft.json'), JSON.stringify(draft, null, 2) + '\n');
-    console.log(JSON.stringify({ identity: draft.identity, message: draft.payload.message }));
-    if (process.env.GITHUB_STEP_SUMMARY) {
-      const escaped = draft.payload.message.replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;');
-      appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Чернова от BgGPT\n\n<pre>${escaped}</pre>\n`);
+    const { story, reason } = planDraft(comments, openState(stateBranch).attempts);
+    if (reason) {
+      console.log(reason);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${reason}\n`);
+    } else {
+      if (mode === 'draft') {
+        const draft = makeDraft(await generate(story, directory), story, comments);
+        writeFileSync(join(directory, 'local-draft.json'), JSON.stringify(draft, null, 2) + '\n');
+        console.log(JSON.stringify({ identity: draft.identity, message: draft.payload.message }));
+        if (process.env.GITHUB_STEP_SUMMARY) {
+          const escaped = draft.payload.message.replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;');
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Чернова от BgGPT\n\n<pre>${escaped}</pre>\n`);
+        }
+      }
+      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'ready=true\n');
     }
   } else if (mode === 'publish') {
     const draft = JSON.parse(readFileSync(join(directory, 'local-draft.json'), 'utf8'));
@@ -261,6 +281,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         `## Публикацията е потвърдена\n\n[Коментар №${result.commentId}](https://zanimalnik.com/blog/2026/11/30/vhod-b/#comment-${result.commentId})\n`);
     }
   } else {
-    throw Error('Избери draft или publish.');
+    throw Error('Избери check, draft или publish.');
   }
 }
