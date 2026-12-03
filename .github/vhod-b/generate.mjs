@@ -36,7 +36,16 @@ export async function generateEpisode(context, { request = fetch, apiKey = proce
     redirect: 'error',
     signal: AbortSignal.timeout(90000),
   });
-  if (!response.ok) throw new Error(`OpenAI API върна HTTP ${response.status}.`);
+  if (!response.ok) {
+    const details = await response.json().catch(() => null);
+    const knownCodes = [
+      'credit_balance_exhausted', 'insufficient_quota', 'organization_spend_limit_exceeded',
+      'project_spend_limit_exceeded', 'api_key_spend_limit_exceeded', 'organization_usage_limit_exceeded',
+      'rate_limit_exceeded', 'slow_down', 'rate_limit_error', 'invalid_api_key', 'model_not_found',
+    ];
+    const code = [details?.error?.code, details?.error?.type].find((value) => knownCodes.includes(value));
+    throw new Error(`OpenAI API върна HTTP ${response.status}${code ? ` (${code})` : ''}.`);
+  }
 
   const result = await response.json();
   if (result.status !== 'completed') throw new Error('OpenAI API върна незавършен отговор.');
