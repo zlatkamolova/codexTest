@@ -56,7 +56,11 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
   const firstAppearance = !episodes.some((episode) => isCharacter(episode.name));
   const message = normalize(await generate({ nextNumber, previousEpisodeId: latest.id, firstAppearance, comments }))
     .replace(/(?<=\S)[^\S\n]+(?=Дотук:[^\n]+$)/u, '\n');
-  if (!message.startsWith(`Епизод ${nextNumber}.`) || message.split(/\s+/u).length > 120
+  const os = 'Linux';
+  const body = JSON.stringify({ name: author, message, os, post_id: POST_ID });
+  if ([...author].length < 2 || [...author].length > 40 || [...message].length > 1500
+    || [...os].length > 60 || Buffer.byteLength(body) > 16384
+    || !message.startsWith(`Епизод ${nextNumber}.`) || message.split(/\s+/u).length > 120
     || !/^Дотук:\s+\S/u.test(message.split('\n').at(-1))) {
     return { status: 'Черновата не премина проверката.', message };
   }
@@ -86,7 +90,7 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
     const response = await request(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: author, message, os: 'Linux', post_id: POST_ID }),
+      body,
       redirect: 'error',
       signal: AbortSignal.timeout(15000),
     });
@@ -123,7 +127,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(JSON.stringify(result, null, 2));
   if (process.env.GITHUB_STEP_SUMMARY) {
     const safeText = (result.message ?? '').replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;');
-    const comment = result.commentId ? `\n\nКоментар №${result.commentId}` : '';
+    const comment = result.commentId
+      ? `\n\n[Коментар №${result.commentId}](https://zanimalnik.com/blog/2026/11/30/vhod-b/#comment-${result.commentId})`
+      : '';
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## ${result.status}${comment}\n\n<pre>${safeText}</pre>\n`);
   }
 }

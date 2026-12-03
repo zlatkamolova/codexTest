@@ -20,11 +20,13 @@
 
 Журналът на BgGPT е в клона `vhod-b-state-local`. Изчакващ запис със статус `pending` блокира следващото публикуване. При такъв запис провери сайта и журнала в **Actions**, за да установиш дали коментарът е приет.
 
-## Ръчни чернови с GPT‑6.1 Terra
+## Ръчни изпълнения с GPT‑6.1 Terra
 
-Задачата **Вход Б · Десислава (ап. 7) · GPT-6.1 Terra** се пуска ръчно и създава чернова чрез OpenAI API. Избрахме Terra за проби с естествен български диалог и художествена проза. OpenAI API се таксува според употребата, отделно от ChatGPT. [Модел и цени](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Задача в GitHub Actions](https://github.com/zlatkamolova/codexTest/actions/workflows/vhod-b.yml)
+Задачата **Вход Б · Десислава (ап. 7) · GPT-6.1 Terra** се пуска ръчно и по подразбиране създава чернова чрез OpenAI API. Избрахме Terra за проби с естествен български диалог и художествена проза. OpenAI API се таксува според употребата, отделно от ChatGPT. [Модел и цени](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Задача в GitHub Actions](https://github.com/zlatkamolova/codexTest/actions/workflows/vhod-b.yml)
 
 1. Използвай API ключ от проект с достъп до GPT‑6.1 Terra и настроено таксуване. Създай ключ, ако ти трябва нов. [OpenAI Platform](https://platform.openai.com/api-keys)
 2. В `codexTest` избери **New repository secret**, въведи име `OPENAI_API_KEY` и сложи ключа в полето **Secret**. [Settings → Secrets and variables → Actions](https://github.com/zlatkamolova/codexTest/settings/secrets/actions)
 3. Отвори **Actions → Вход Б · Десислава (ап. 7) · GPT-6.1 Terra → Run workflow** и провери черновата в **Summary**.
-4. При липсващ ключ изпълнението се пропуска и причината е в **Summary**.
+4. За публикуване включи `publish` при ръчно стартиране. Това изпълнение прочита текущия сюжет, създава нов епизод и изпраща една заявка, ако черновата премине проверките. При потвърдена публикация **Summary** показва връзка към коментара.
+
+При липсващ ключ изпълнението се пропуска и причината е в **Summary**.

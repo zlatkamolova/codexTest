@@ -2,9 +2,14 @@ name: Вход Б · Десислава (ап. 7) · GPT-6.1 Terra
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Публикувай епизода след проверка вместо само да създадеш чернова
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: vhod-b
@@ -16,8 +21,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Подготви чернова с GPT-6.1 Terra
+      - name: Подготви епизод с GPT-6.1 Terra
         env:
-          PUBLISH_EPISODE: 'false'
+          PUBLISH_EPISODE: ${{ inputs.publish }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: node .github/vhod-b/episode.mjs
