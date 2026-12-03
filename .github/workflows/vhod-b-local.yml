@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       draft_run:
-        description: ID на проверената чернова. Празно поле създава нова чернова.
+        description: ID на одобрената чернова за публикуване. Празно поле създава чернова.
         type: string
         default: ''
 
@@ -23,8 +23,6 @@ jobs:
     if: github.event_name == 'schedule' || inputs.draft_run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 18
-    outputs:
-      ready: ${{ steps.generate.outputs.ready }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Провери дали е ред на БегГет
@@ -53,11 +51,7 @@ jobs:
           retention-days: 7
 
   publish:
-    needs: draft
-    if: >-
-      ${{ !cancelled() &&
-          ((github.event_name == 'schedule' && needs.draft.result == 'success' && needs.draft.outputs.ready == 'true') ||
-           (github.event_name == 'workflow_dispatch' && inputs.draft_run != '')) }}
+    if: github.event_name == 'workflow_dispatch' && inputs.draft_run != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -66,7 +60,6 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Провери произхода на черновата
-        if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,12 +67,12 @@ jobs:
         run: |
           [[ "$DRAFT_RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DRAFT_RUN" \
-            --jq '[.path, .head_branch, .event, .conclusion] | @tsv' \
-            | diff - <(printf '.github/workflows/vhod-b-local.yml\tmain\tworkflow_dispatch\tsuccess\n')
+            --jq 'select(.event == "workflow_dispatch" or .event == "schedule") | [.path, .head_branch, .conclusion] | @tsv' \
+            | diff - <(printf '.github/workflows/vhod-b-local.yml\tmain\tsuccess\n')
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          github-token: ${{ inputs.draft_run && github.token || '' }}
-          run-id: ${{ inputs.draft_run || github.run_id }}
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.draft_run }}
           name: vhod-b-local-draft
           path: ${{ runner.temp }}
       - name: Публикувай епизода и потвърди коментара
