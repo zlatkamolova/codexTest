@@ -1,4 +1,4 @@
-name: Вход Б · Десислава (ап. 7)
+name: Вход Б · Десислава (ап. 7) · GPT-6.1 Terra
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Прочети историята и подготви епизод
+      - name: Подготви чернова с GPT-6.1 Terra
         env:
           PUBLISH_EPISODE: 'false'
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

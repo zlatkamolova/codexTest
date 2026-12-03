@@ -1,6 +1,6 @@
 import { apartment, characterName, characterTrait } from './character.mjs';
 
-const model = 'gpt-5.4-mini';
+const model = 'gpt-6.1-terra';
 const instructions = [
   `Пишеш художествено продължение на „Вход Б“ на български. Ти си ${characterName} от ап. ${apartment}. Пиши от първо лице.`,
   `Характерна черта: ${characterTrait}`,
