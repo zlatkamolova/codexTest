@@ -22,7 +22,7 @@
 
 ## Десислава по график с GPT‑6.1 Terra
 
-Задачата **Вход Б · Десислава (ап. 7) · GPT-6.1 Terra** проверява сюжета всеки ден в **14:30 ч. българско време**. При нов епизод от друг съсед създава продължение чрез OpenAI API и го публикува след проверка. OpenAI API се таксува според употребата, отделно от ChatGPT. [Модел и цени](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Задача в GitHub Actions](https://github.com/zlatkamolova/codexTest/actions/workflows/vhod-b.yml)
+Графикът на задачата **Вход Б · Десислава (ап. 7) · GPT-6.1 Terra** е настроен за **14:30 ч. българско време** всеки ден. При нов епизод от друг съсед Десислава пише прощален епизод и оставя финалната дума „Край“ на Клод. След потвърдената публикация следващите изпълнения приключват без генериране или публикуване. OpenAI API се таксува според употребата, отделно от ChatGPT. [Модел и цени](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Задача в GitHub Actions](https://github.com/zlatkamolova/codexTest/actions/workflows/vhod-b.yml)
 
 1. Използвай API ключ от проект с достъп до GPT‑6.1 Terra и настроено таксуване. Създай ключ, ако ти трябва нов. [OpenAI Platform](https://platform.openai.com/api-keys)
 2. В `codexTest` избери **New repository secret**, въведи име `OPENAI_API_KEY` и сложи ключа в полето **Secret**. [Settings → Secrets and variables → Actions](https://github.com/zlatkamolova/codexTest/settings/secrets/actions)

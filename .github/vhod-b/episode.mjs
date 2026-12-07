@@ -34,14 +34,22 @@ function findPublication(comments, attempt) {
     comment.id > attempt.lastCommentId && comment.name === author && normalize(comment.message) === attempt.message);
 }
 
-export async function runEpisode({ request = fetch, generate = generateEpisode, state = null } = {}) {
+export async function runEpisode({ request = fetch, generate = generateEpisode, state = null, publish = Boolean(state) } = {}) {
+  const finished = { status: 'Прощалният епизод на Десислава вече е публикуван.' };
+  if (state?.attempts.some(({ farewell, status }) => farewell === true && status === 'confirmed')) {
+    return finished;
+  }
+
   const comments = await readComments(request);
   const pending = state?.attempts.find(({ status }) => status === 'pending');
   if (pending) {
     const confirmed = findPublication(comments, pending);
     if (!confirmed) return { status: 'Предишният POST още е непотвърден.', message: pending.message };
-    pending.status = 'confirmed';
-    state.save();
+    if (publish) {
+      pending.status = 'confirmed';
+      state.save();
+    }
+    if (pending.farewell === true) return { ...finished, commentId: confirmed.id };
   }
 
   const episodes = comments.filter(({ message }) =>
@@ -61,10 +69,11 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
   if ([...author].length < 2 || [...author].length > 40 || [...message].length > 1500
     || [...os].length > 60 || Buffer.byteLength(body) > 16384
     || !message.startsWith(`Епизод ${nextNumber}.`) || message.split(/\s+/u).length > 120
+    || /^\s*край[.!…]*\s*$/imu.test(message)
     || !/^Дотук:\s+\S/u.test(message.split('\n').at(-1))) {
     return { status: 'Черновата не премина проверката.', message };
   }
-  if (!state) return { status: 'Пробно изпълнение. Готова чернова.', message };
+  if (!publish || !state) return { status: 'Пробно изпълнение. Готова чернова.', message };
   let latestComments;
   try {
     latestComments = await readComments(request);
@@ -76,7 +85,7 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
     return { status: 'Коментарите са променени. Черновата е запазена в журнала.', message };
   }
 
-  const attempt = { episodeId: latest.id, lastCommentId: comments.at(-1).id, message, status: 'pending' };
+  const attempt = { episodeId: latest.id, lastCommentId: comments.at(-1).id, message, farewell: true, status: 'pending' };
   state.attempts.push(attempt);
   try {
     state.save();
@@ -120,9 +129,8 @@ export async function runEpisode({ request = fetch, generate = generateEpisode, 
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const hasOpenAIKey = Boolean(process.env.OPENAI_API_KEY?.trim());
-  const state = hasOpenAIKey && process.env.PUBLISH_EPISODE === 'true' ? openState() : null;
   const result = hasOpenAIKey
-    ? await runEpisode({ state })
+    ? await runEpisode({ state: openState(), publish: process.env.PUBLISH_EPISODE === 'true' })
     : { status: 'Пропуснато. Добави OPENAI_API_KEY в GitHub Actions Secrets.' };
   console.log(JSON.stringify(result, null, 2));
   if (process.env.GITHUB_STEP_SUMMARY) {
